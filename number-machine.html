@@ -4,63 +4,78 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>เครื่องจักรตัวเลข</title>
-<meta name="claude:search" content="เกมเครื่องจักรตัวเลขสำหรับขั้นนำในห้องเรียนคณิตศาสตร์ ม.1 เรื่องกราฟของสมการเชิงเส้นสองตัวแปร ครูใส่ค่า x เข้าเครื่อง เครื่องคืนค่า y ตามกติกาลับ นักเรียนแข่งกันทายกติกา เป็นเครื่องจักรการ์ตูนสีแดงบนพื้นเหลือง มีตารางค่า x และ y กราฟระบบพิกัดที่จุดคู่อันดับให้อัตโนมัติ และกระดานคะแนนทีม เรียกอีกอย่างว่า function machine หรือเกมทายกฎ">
+<meta name="claude:search" content="เกมเครื่องจักรตัวเลขสำหรับขั้นนำในห้องเรียนคณิตศาสตร์ ม.1 เรื่องกราฟของสมการเชิงเส้นสองตัวแปร ครูใส่ค่า x เข้าเครื่อง เครื่องคืนค่า y ตามกติกาลับ นักเรียนแข่งกันเป็นทีม ทายค่า y ภายในเวลาจับเวลา และทายกติกาเพื่อชิงคะแนนโบนัส มีเสียงประกอบ พลุกระดาษ ตาราง x y กราฟระบบพิกัดที่จุดคู่อันดับให้อัตโนมัติ และสุ่มกติการอบใหม่ตามระดับความยาก เป็นเครื่องจักรการ์ตูนสีแดงบนพื้นเหลือง เรียกอีกอย่างว่า function machine หรือเกมทายกฎ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday classroom game, loud and friendly, readable from the back row on a projector
-   IDEA a toy factory machine: a hopper takes x, gears turn, a chute drops y
+   IDEA a toy factory machine: a hopper takes x, gears turn, a chute drops y; it cheers and sulks
    PICTURE the red machine drawn large beside a coordinate plane that plots every pair it makes
    COLOUR sunflower ground, tomato-red machine, ink navy, cobalt points, the revealed line in magenta
    TYPE Kanit for everything big, Sarabun for small text, both with Thai glyphs
-   LAYOUT laptop: machine + controls left, graph right, table across the bottom; phone: title, machine, controls, graph, table */
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#191a3a);--panel:light-dark(#fffaf0,#24265a);--ink:light-dark(#1b1b3a,#f6f1e4);--soft:light-dark(#5a5873,#b9b6d6);--line:light-dark(#e7dcc2,#3a3d7a);--grid:light-dark(#eee4cc,#30336a);--red:#ef3e36;--blue:light-dark(#1f6fd1,#5aa2ff);--mag:light-dark(#c2127a,#ff5fb6);--btn:light-dark(#1b1b3a,#ffd23f);--btnink:light-dark(#fff,#1b1b3a)}
+   LAYOUT laptop: machine + controls left, graph right, challenge and table below; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#191a3a);--panel:light-dark(#fffaf0,#24265a);--ink:light-dark(#1b1b3a,#f6f1e4);--soft:light-dark(#5a5873,#b9b6d6);--line:light-dark(#e7dcc2,#3a3d7a);--grid:light-dark(#eee4cc,#30336a);--red:#ef3e36;--blue:light-dark(#1f6fd1,#5aa2ff);--mag:light-dark(#c2127a,#ff5fb6);--ok:light-dark(#11845b,#4fd8a4);--btn:light-dark(#1b1b3a,#ffd23f);--btnink:light-dark(#fff,#1b1b3a)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.mitr,button,input{font-family:Kanit,Sarabun,system-ui,sans-serif}
+h1,h2,button,input,select{font-family:Kanit,Sarabun,system-ui,sans-serif}
 .band{padding:clamp(16px,2.6vw,32px) max(4vw,16px)}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding-bottom:0}
-h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.01em;margin:0;font-weight:600}
-.sub{margin:4px 0 0;color:var(--ink);font-size:17px}
-.teams{display:flex;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0;font-weight:600}
+h2{font-size:22px;margin:0;font-weight:500}
+.sub{margin:4px 0 0;font-size:17px}
+.teams{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .team{display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:14px;padding:6px 8px 6px 14px;border:2px solid var(--line)}
 .team input{width:6.5em;border:0;background:transparent;color:var(--ink);font-size:16px;padding:4px 0}
-.team b{font:600 30px/1 Kanit,sans-serif;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums}
+.team b{font:600 30px/1 Kanit,sans-serif;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;display:inline-block}
+.team b.bump{animation:bump .5s}
 .team button{width:40px;height:40px;padding:0;border-radius:10px;font-size:20px}
-.team .dot{width:14px;height:14px;border-radius:50%;flex:none}
-.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(14px,2vw,24px);align-items:stretch}
+.team.lead{border-color:var(--ink)}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;display:inline-block}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(14px,2vw,24px)}
 .card{background:var(--panel);border-radius:22px;padding:clamp(14px,2vw,22px);border:2px solid var(--line)}
 .mach{display:flex;flex-direction:column;gap:14px}
-.mach svg{width:100%;height:auto;max-height:340px;display:block}
+.mach svg{width:100%;height:auto;max-height:330px;display:block;overflow:visible}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 label.big{font:500 20px Kanit,sans-serif}
-#xIn{width:7em;font-size:26px;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);text-align:center;font-variant-numeric:tabular-nums}
+#xIn{width:6em;font-size:26px;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);text-align:center}
 button{min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--btn);background:var(--btn);color:var(--btnink);font-size:17px;cursor:pointer}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
 button.go{background:var(--red);border-color:var(--red);color:#fff;font-size:20px;font-weight:500}
 button:hover{filter:brightness(1.08)}
 button:active{transform:translateY(1px)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-button[hidden]{display:none}
+[hidden]{display:none!important}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{min-width:48px;padding:6px 10px;background:transparent;color:var(--ink);border-color:var(--line);font-variant-numeric:tabular-nums}
+.chips button{min-width:48px;padding:6px 10px;background:transparent;color:var(--ink);border-color:var(--line)}
 .tog{display:flex;align-items:center;gap:8px;font-size:16px;cursor:pointer}
 .tog input{width:22px;height:22px;accent-color:var(--red)}
+.timer{font:600 34px/1 Kanit,sans-serif;color:var(--red);min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums}
+.timer.hot{animation:bump .5s infinite}
+.award{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--ok) 14%,transparent);border-radius:14px;padding:10px 12px}
+.award b{font:500 18px Kanit,sans-serif}
+.award button{background:var(--panel);color:var(--ink);border-color:var(--ink)}
 .gwrap{display:flex;flex-direction:column;gap:10px}
-.gwrap h2{font-size:22px;margin:0;font-weight:500}
 .fig{position:relative;min-height:380px;flex:1}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font-family:Sarabun,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.fig .newp{transform-box:fill-box;transform-origin:center;animation:pop .5s ease-out}
 .reveal{font:500 clamp(20px,2.4vw,28px)/1.3 Kanit,sans-serif;color:var(--mag);min-height:1.3em}
-.scroll{overflow-x:auto}
 .nw{white-space:nowrap}
+.chal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 24px;align-items:center}
+.chal .eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 28px Kanit,sans-serif}
+.chal .eq input{width:3.6em;font-size:26px;padding:4px 8px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);text-align:center}
+select{font-size:17px;min-height:44px;padding:6px 10px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink)}
+.msg{font:500 20px Kanit,sans-serif;min-height:1.5em;margin:0}
+.msg.good{color:var(--ok)}
+.msg.bad{color:var(--red)}
+.scroll{overflow-x:auto}
 table{border-collapse:collapse;font:500 22px Kanit,sans-serif;font-variant-numeric:tabular-nums}
 th,td{border:2px solid var(--ink);padding:6px 14px;text-align:center;min-width:64px;white-space:nowrap}
-th{font-weight:500;background:var(--bg);color:var(--ink);min-width:72px}
+th{font-weight:500;background:var(--bg);min-width:72px}
 td.new{background:color-mix(in srgb,var(--blue) 18%,transparent)}
 td.hid{color:var(--soft)}
 .empty{color:var(--soft);font-size:16px;margin:6px 0 0}
@@ -73,17 +88,27 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
 .cust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .cust input{width:5em;font-size:18px;padding:6px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
-#gearA,#gearB{transform-box:fill-box;transform-origin:center}
+#gearA,#gearB,#mbody{transform-box:fill-box;transform-origin:center}
 .run #gearA{animation:spin .9s linear}
 .run #gearB{animation:spin .9s linear reverse}
 .run #token{animation:drop .9s ease-in}
-.run #outTok{animation:pop .9s ease-out}
+.run #outTok{animation:slide .9s ease-out}
+.run #lampY{animation:blink .3s 3}
+.bad #mbody{animation:shake .5s}
+.good #mbody{animation:hop .6s}
+.confetti{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;z-index:9;animation:fall 1.8s cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes drop{0%{transform:translateY(-40px);opacity:0}30%{opacity:1}100%{transform:translateY(60px);opacity:0}}
-@keyframes pop{0%,70%{opacity:0;transform:translateX(-30px)}100%{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.run #gearA,.run #gearB,.run #token,.run #outTok{animation:none}}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}}
-@media(max-width:600px){table{font-size:18px}th,td{padding:5px 8px;min-width:48px}#xIn{font-size:22px}}
+@keyframes slide{0%,70%{opacity:0;transform:translateX(-30px)}100%{opacity:1;transform:none}}
+@keyframes blink{50%{fill:#fff}}
+@keyframes shake{20%,60%{transform:translateX(-10px) rotate(-2deg)}40%,80%{transform:translateX(10px) rotate(2deg)}}
+@keyframes hop{40%{transform:translateY(-18px) scale(1.04)}}
+@keyframes bump{50%{transform:scale(1.35)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.6)}100%{transform:scale(1)}}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.fig{min-height:340px}.chal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:18px}th,td{padding:5px 8px;min-width:48px}#xIn{font-size:22px}.chal .eq{font-size:24px}}
 </style>
 </head>
 <body>
@@ -92,7 +117,7 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
     <h1>เครื่องจักรตัวเลข</h1>
     <p class="sub">ใส่ x เข้าเครื่อง แล้วดู y ที่ออกมา ใครทายกติกาลับได้ก่อนชนะ</p>
   </div>
-  <div class="teams" id="teams"></div>
+  <div class="teams"><div class="teams" id="teams"></div><button class="ghost" id="snd" aria-pressed="true">เสียง: เปิด</button></div>
 </header>
 
 <main class="band main">
@@ -103,30 +128,34 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
         <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a4f"/><stop offset="1" stop-color="#d42b25"/></linearGradient>
       </defs>
       <ellipse cx="200" cy="284" rx="150" ry="10" fill="#000" opacity=".15"/>
-      <path d="M58 10 H162 L138 64 H82 Z" fill="#1f6fd1" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
-      <text x="110" y="42" text-anchor="middle" font-family="Kanit" font-size="26" fill="#fff">x</text>
-      <g id="token"><rect x="84" y="30" width="52" height="30" rx="8" fill="#fff" stroke="#1b1b3a" stroke-width="3"/><text id="tokT" x="110" y="52" text-anchor="middle" font-family="Kanit" font-size="18" fill="#1b1b3a"></text></g>
-      <rect x="40" y="62" width="280" height="196" rx="26" fill="url(#body)" stroke="#1b1b3a" stroke-width="4"/>
-      <rect x="40" y="62" width="280" height="16" rx="8" fill="#fff" opacity=".18"/>
-      <rect x="70" y="92" width="220" height="64" rx="14" fill="#1b1b3a"/>
-      <text id="ruleT" x="180" y="134" text-anchor="middle" font-family="Kanit" font-size="28" fill="#ffd23f">? ? ?</text>
-      <use href="#gear" id="gearA" x="120" y="206"/>
-      <use href="#gear" id="gearB" x="174" y="222" transform="scale(1)"/>
-      <circle cx="268" cy="196" r="10" fill="#ffd23f" stroke="#1b1b3a" stroke-width="3"/>
-      <circle cx="268" cy="228" r="10" fill="#7ce0c3" stroke="#1b1b3a" stroke-width="3"/>
-      <path d="M320 190 H360 L384 226 H320 Z" fill="#1f6fd1" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
+      <g id="mbody">
+        <path d="M58 10 H162 L138 64 H82 Z" fill="#1f6fd1" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
+        <text x="110" y="42" text-anchor="middle" font-family="Kanit" font-size="26" fill="#fff">x</text>
+        <g id="token"><rect x="84" y="30" width="52" height="30" rx="8" fill="#fff" stroke="#1b1b3a" stroke-width="3"/><text id="tokT" x="110" y="52" text-anchor="middle" font-family="Kanit" font-size="18" fill="#1b1b3a"></text></g>
+        <rect x="40" y="62" width="280" height="196" rx="26" fill="url(#body)" stroke="#1b1b3a" stroke-width="4"/>
+        <rect x="40" y="62" width="280" height="16" rx="8" fill="#fff" opacity=".18"/>
+        <rect x="70" y="92" width="220" height="64" rx="14" fill="#1b1b3a"/>
+        <text id="ruleT" x="180" y="134" text-anchor="middle" font-family="Kanit" font-size="28" fill="#ffd23f">? ? ?</text>
+        <use href="#gear" id="gearA" x="120" y="206"/>
+        <use href="#gear" id="gearB" x="174" y="222"/>
+        <circle id="lampY" cx="268" cy="196" r="10" fill="#ffd23f" stroke="#1b1b3a" stroke-width="3"/>
+        <circle id="lampG" cx="268" cy="228" r="10" fill="#7ce0c3" stroke="#1b1b3a" stroke-width="3"/>
+        <path d="M320 190 H360 L384 226 H320 Z" fill="#1f6fd1" stroke="#1b1b3a" stroke-width="4" stroke-linejoin="round"/>
+        <text x="352" y="214" text-anchor="middle" font-family="Kanit" font-size="20" fill="#fff">y</text>
+      </g>
       <g id="outTok"><rect x="318" y="234" width="72" height="40" rx="10" fill="#fff" stroke="#1b1b3a" stroke-width="3"/><text id="outT" x="354" y="262" text-anchor="middle" font-family="Kanit" font-size="22" fill="#1b1b3a"></text></g>
-      <text x="352" y="214" text-anchor="middle" font-family="Kanit" font-size="20" fill="#fff">y</text>
     </svg>
 
     <div class="row">
       <label class="big" for="xIn">x =</label>
       <input id="xIn" type="number" inputmode="decimal" step="any" value="3" aria-label="ค่า x">
       <button class="go" id="goBtn">ใส่เข้าเครื่อง</button>
+      <span class="timer" id="timer" hidden aria-live="off"></span>
       <button id="showY" hidden>เฉลย y</button>
     </div>
     <div class="chips" id="chips" aria-label="ตัวเลขด่วน"></div>
-    <label class="tog"><input type="checkbox" id="predict"> โหมดทายผล: ซ่อน y ไว้ให้นักเรียนทายก่อน</label>
+    <label class="tog"><input type="checkbox" id="predict"> โหมดทายผล: ซ่อน y แล้วจับเวลา 10 วินาทีให้ทีมทาย</label>
+    <div class="award" id="award" hidden><b>ทีมไหนทายถูก?</b><span class="row" id="awardBtns"></span><button class="ghost" id="awardNone" style="background:transparent">ไม่มี</button></div>
   </section>
 
   <section class="card gwrap" aria-label="กราฟ">
@@ -137,6 +166,21 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
 </main>
 
 <section class="band" style="padding-top:0">
+  <div class="card chal">
+    <div>
+      <h2>ท้าทาย: ทายกติกาลับ</h2>
+      <p class="note" style="margin:2px 0 0">ทายถูกได้ 3 คะแนน ทายผิดเครื่องจะส่ายหัว</p>
+    </div>
+    <div class="row">
+      <div class="eq"><span>y =</span><input id="gm" type="number" step="any" aria-label="ตัวเลขหน้า x"><span>x +</span><input id="gk" type="number" step="any" aria-label="ตัวเลขที่บวก"></div>
+      <select id="gTeam" aria-label="ทีมที่ทาย"></select>
+      <button class="go" id="gBtn">ตรวจคำตอบ</button>
+    </div>
+    <p class="msg" id="gMsg" aria-live="polite" style="grid-column:1/-1"></p>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
   <div class="card">
     <div class="scroll"><table id="tbl"></table></div>
     <p class="empty" id="empty">ยังไม่มีค่า ลองใส่ x เข้าเครื่องดูก่อน</p>
@@ -145,7 +189,11 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
         <button class="ghost" id="undo">ย้อนกลับ</button>
         <button class="ghost" id="clear">ล้างทั้งหมด</button>
       </div>
-      <button id="revealBtn">เฉลยกติกาลับ</button>
+      <div class="row">
+        <select id="lvl" aria-label="ระดับความยาก"><option value="1">ง่าย</option><option value="2" selected>กลาง</option><option value="3">ยาก</option></select>
+        <button class="ghost" id="rnd">รอบใหม่: สุ่มกติกา</button>
+        <button id="revealBtn">เฉลยกติกาลับ</button>
+      </div>
     </div>
     <details>
       <summary>สำหรับครู: เลือกกติกาลับ (อย่าเปิดตอนนักเรียนมองจอ)</summary>
@@ -156,7 +204,7 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
         <input id="ck" type="number" step="any" value="-1" aria-label="ค่าคงที่">
         <button class="ghost" id="custBtn">ใช้กติกานี้</button>
       </div>
-      <p class="note">เปลี่ยนกติกาแล้วค่าในตารางจะถูกล้าง กติกาข้อ 1–4 ตรงกับใบงานหน้า 23–26</p>
+      <p class="note">เปลี่ยนกติกาแล้วค่าในตารางจะถูกล้าง กติกาข้อ 1–4 ตรงกับใบงานหน้า 23–26 ในช่องท้าทาย ถ้าไม่มีตัวบวกให้ใส่ 0 ถ้าเป็นลบให้ใส่เลขลบ เช่น y = x − 2 ใส่ 1 กับ −2</p>
     </details>
   </div>
 </section>
@@ -166,7 +214,8 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
 const $=id=>document.getElementById(id);
 const fmt=n=>{const r=Math.round(n*100)/100;return (Object.is(r,-0)?0:r).toString().replace('-','−')};
 const lin=(m,k)=>{const t=m===0?'':(m===1?'x':m===-1?'−x':fmt(m)+'x');let s=t;if(k||!t)s+=(t?(k<0?' − ':' + '):'')+fmt(t?Math.abs(k):k);return 'y = '+s};
-const std=(m,k)=>{/* m x − y = −k */const a=m===1?'x':m===-1?'−x':fmt(m)+'x';const c=-k;return (m===0?'−y':a+' − y')+' = '+fmt(c)};
+const std=(m,k)=>{const a=m===1?'x':m===-1?'−x':fmt(m)+'x';return (m===0?'−y':a+' − y')+' = '+fmt(-k)};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const RULES=[
  {id:'r1',m:1,k:-2,name:'ข้อ 1',form:'x − y = 2'},
  {id:'r2',m:-1,k:10,name:'ข้อ 2',form:'x + y = 10'},
@@ -176,43 +225,111 @@ const RULES=[
  {id:'w2',m:1,k:3,name:'อุ่นเครื่อง',form:'x − y = −3'}
 ];
 const TEAM_COL=['#ef3e36','#1f6fd1','#1a9e6e','#8a4fd8'];
-let S={rule:'r1',m:1,k:-2,form:'x − y = 2',pts:[],shown:false,predict:false,pending:null,teams:[{n:'ทีมแดง',s:0},{n:'ทีมฟ้า',s:0}]};
+const TEAM_N=['ทีมแดง','ทีมฟ้า','ทีมเขียว','ทีมม่วง'];
+let S={rule:'r1',m:1,k:-2,form:'x − y = 2',pts:[],shown:false,predict:false,sound:true,teams:[{n:'ทีมแดง',s:0},{n:'ทีมฟ้า',s:0}]};
+let pending=null,tick=null,left=0;
 
-function renderTeams(){
-  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${TEAM_COL[i]}"></span><input id="tn${i}" aria-label="ชื่อทีม" value=""><b id="ts${i}">${t.s}</b><button class="ghost" data-t="${i}" data-d="-1" aria-label="ลดคะแนน">−</button><button data-t="${i}" data-d="1" aria-label="เพิ่มคะแนน">+</button></div>`).join('')+(S.teams.length<4?`<button class="ghost" id="addT">+ เพิ่มทีม</button>`:'');
-  S.teams.forEach((t,i)=>{$('tn'+i).value=t.n;$('tn'+i).oninput=e=>{t.n=e.target.value}});
+/* sound */
+let ac=null;
+function tone(freq,dur,type='square',at=0,vol=.08,to){
+  if(!S.sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}
 }
+const SFX={
+  feed:()=>{tone(90,.8,'sawtooth',0,.05,160);[0,.25,.5].forEach(a=>tone(300,.06,'square',a,.05))},
+  out:()=>tone(880,.25,'sine',0,.12),
+  tick:()=>tone(1200,.05,'square',0,.04),
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',i*.12,.12)),
+  bad:()=>tone(160,.45,'sawtooth',0,.09,90),
+  point:()=>{tone(660,.1,'triangle',0,.1);tone(990,.15,'triangle',.08,.1)}
+};
+$('snd').onclick=()=>{S.sound=!S.sound;$('snd').textContent='เสียง: '+(S.sound?'เปิด':'ปิด');$('snd').setAttribute('aria-pressed',S.sound)};
+
+function confetti(n=60){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cols=['#ef3e36','#1f6fd1','#1a9e6e','#ffd23f','#c2127a','#fff'];
+  for(let i=0;i<n;i++){const d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.setProperty('--dx',(Math.random()*200-100)+'px');d.style.setProperty('--r',(Math.random()*900-450)+'deg');d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+}
+function react(cls){const m=$('machine');m.classList.remove('good','bad');void m.getBoundingClientRect();m.classList.add(cls);$('lampG').setAttribute('fill',cls==='good'?'#3cf09a':'#ff4d4d');setTimeout(()=>$('lampG').setAttribute('fill','#7ce0c3'),1200)}
+
+/* teams */
+function renderTeams(){
+  const top=Math.max(...S.teams.map(t=>t.s));
+  $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${t.s&&t.s===top?'lead':''}"><span class="dot" style="background:${TEAM_COL[i]}"></span><input id="tn${i}" aria-label="ชื่อทีม"><b id="ts${i}">${t.s}</b><button class="ghost" data-t="${i}" data-d="-1" aria-label="ลดคะแนน">−</button><button data-t="${i}" data-d="1" aria-label="เพิ่มคะแนน">+</button></div>`).join('')+(S.teams.length<4?`<button class="ghost" id="addT">+ เพิ่มทีม</button>`:'');
+  S.teams.forEach((t,i)=>{$('tn'+i).value=t.n;$('tn'+i).oninput=e=>{t.n=e.target.value;renderTeamPickers()}});
+  renderTeamPickers();
+}
+function renderTeamPickers(){
+  const sel=$('gTeam').value;
+  $('gTeam').innerHTML=S.teams.map((t,i)=>`<option value="${i}">${esc(t.n)}</option>`).join('');
+  if(sel&&+sel<S.teams.length)$('gTeam').value=sel;
+  $('awardBtns').innerHTML=S.teams.map((t,i)=>`<button data-a="${i}"><span class="dot" style="background:${TEAM_COL[i]}"></span> ${esc(t.n)} +1</button>`).join('');
+}
+function addScore(i,d){const t=S.teams[i];t.s=Math.max(0,t.s+d);renderTeams();const b=$('ts'+i);b.classList.add('bump');if(d>0)SFX.point()}
 $('teams').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.id==='addT'){S.teams.push({n:['ทีมแดง','ทีมฟ้า','ทีมเขียว','ทีมม่วง'][S.teams.length],s:0});renderTeams();return}
-  const t=S.teams[+b.dataset.t];t.s=Math.max(0,t.s+ +b.dataset.d);$('ts'+b.dataset.t).textContent=t.s;
+  if(b.id==='addT'){S.teams.push({n:TEAM_N[S.teams.length],s:0});renderTeams();return}
+  addScore(+b.dataset.t,+b.dataset.d);
 });
+$('awardBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;addScore(+b.dataset.a,1);confetti(25);$('award').hidden=true});
+$('awardNone').onclick=()=>{$('award').hidden=true};
 
+/* rules */
 function renderChips(){$('chips').innerHTML=[-3,-2,-1,0,1,2,3,4,5,10].map(v=>`<button data-v="${v}">${fmt(v)}</button>`).join('')}
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('xIn').value=b.dataset.v;feed()}});
-
 function renderRules(){$('rules').innerHTML=RULES.map(r=>`<button data-r="${r.id}" class="${S.rule===r.id?'on':''}">${r.name}: ${r.form}</button>`).join('')}
 $('rules').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=RULES.find(x=>x.id===b.dataset.r);setRule(r.id,r.m,r.k,r.form)});
 $('custBtn').onclick=()=>{const m=parseFloat($('cm').value),k=parseFloat($('ck').value);if(isNaN(m)||isNaN(k))return;setRule('c',m,k,std(m,k))};
-function setRule(id,m,k,form){Object.assign(S,{rule:id,m,k,form,pts:[],shown:false,pending:null});renderRules();renderAll()}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+$('rnd').onclick=()=>{
+  const L=+$('lvl').value;let m,k;
+  do{
+    if(L===1){m=pick([1,1,2]);k=m===2?0:pick([-5,-4,-3,-2,-1,1,2,3,4,5])}
+    else if(L===2){m=pick([2,3,-1]);k=pick([-5,-4,-3,-2,-1,1,2,3,4,5])}
+    else{m=pick([-3,-2,4,-4,5,-5]);k=pick([-10,-8,-7,-6,-5,5,6,7,8,9,10])}
+  }while(m===S.m&&k===S.k);
+  setRule('rnd',m,k,std(m,k));SFX.feed();
+};
+function setRule(id,m,k,form){stopTimer();Object.assign(S,{rule:id,m,k,form,pts:[],shown:false});pending=null;$('award').hidden=true;$('gMsg').textContent='';$('gm').value='';$('gk').value='';$('tokT').textContent='';$('outT').textContent='';renderRules();renderAll()}
 
+/* machine */
 const f=x=>S.m*x+S.k;
+function stopTimer(){clearInterval(tick);tick=null;$('timer').hidden=true;$('timer').classList.remove('hot')}
 function feed(){
   const x=parseFloat($('xIn').value);if(isNaN(x))return;
-  if(S.pending)S.pending=null;
-  const p={x,y:f(x),hid:S.predict};S.pts.push(p);if(p.hid)S.pending=p;
-  $('tokT').textContent=fmt(x);$('outT').textContent=p.hid?'?':fmt(p.y);
-  const m=$('machine');m.classList.remove('run');void m.getBoundingClientRect();m.classList.add('run');
+  if(pending)showY();
+  $('award').hidden=true;
+  const p={x,y:f(x),hid:S.predict};S.pts.push(p);
+  $('tokT').textContent=fmt(x);$('outT').textContent='';
+  const m=$('machine');m.classList.remove('run','good','bad');void m.getBoundingClientRect();m.classList.add('run');SFX.feed();
+  setTimeout(()=>{$('outT').textContent=p.hid?'?':fmt(p.y);if(!p.hid)SFX.out()},850);
+  if(p.hid){pending=p;left=10;$('timer').textContent=left;$('timer').hidden=false;
+    tick=setInterval(()=>{left--;$('timer').textContent=left;if(left<=3){$('timer').classList.add('hot');SFX.tick()}if(left<=0)showY()},1000)}
   renderAll(true);
 }
+function showY(){if(!pending)return;stopTimer();pending.hid=false;$('outT').textContent=fmt(pending.y);pending=null;SFX.out();$('award').hidden=false;renderAll()}
 $('goBtn').onclick=feed;
 $('xIn').addEventListener('keydown',e=>{if(e.key==='Enter')feed()});
-$('showY').onclick=()=>{if(!S.pending)return;S.pending.hid=false;$('outT').textContent=fmt(S.pending.y);S.pending=null;renderAll()};
+$('showY').onclick=showY;
 $('predict').onchange=e=>{S.predict=e.target.checked};
-$('undo').onclick=()=>{S.pts.pop();S.pending=null;renderAll()};
-$('clear').onclick=()=>{S.pts=[];S.pending=null;S.shown=false;$('tokT').textContent='';$('outT').textContent='';renderAll()};
-$('revealBtn').onclick=()=>{S.shown=!S.shown;renderAll()};
+$('undo').onclick=()=>{if(S.pts.at(-1)===pending){pending=null;stopTimer()}S.pts.pop();renderAll()};
+$('clear').onclick=()=>{stopTimer();pending=null;S.pts=[];S.shown=false;$('award').hidden=true;$('tokT').textContent='';$('outT').textContent='';renderAll()};
+$('revealBtn').onclick=()=>{S.shown=!S.shown;if(S.shown){SFX.win();react('good')}renderAll()};
 
+/* challenge */
+$('gBtn').onclick=()=>{
+  const m=parseFloat($('gm').value),k=parseFloat($('gk').value),ti=+$('gTeam').value;
+  if(isNaN(m)||isNaN(k)){$('gMsg').className='msg bad';$('gMsg').textContent='ใส่ตัวเลขให้ครบทั้งสองช่องก่อน';return}
+  const name=S.teams[ti]?.n||'';
+  if(Math.abs(m-S.m)<1e-9&&Math.abs(k-S.k)<1e-9){
+    $('gMsg').className='msg good';$('gMsg').textContent=`ถูกต้อง! ${name} ได้ 3 คะแนน กติกาคือ ${lin(S.m,S.k)}`;
+    S.teams[ti].s+=3;renderTeams();$('ts'+ti).classList.add('bump');S.shown=true;SFX.win();react('good');confetti();renderAll();
+  }else{
+    $('gMsg').className='msg bad';$('gMsg').textContent=`ยังไม่ใช่! ${lin(m,k)} ใช้กับจุดในตารางไม่ได้ทุกจุด ลองใส่ x เพิ่มดูอีกตัว`;SFX.bad();react('bad');
+  }
+};
+
+/* table + graph */
 function renderTable(fresh){
   const P=S.pts;$('empty').hidden=P.length>0;
   if(!P.length){$('tbl').innerHTML='';return}
@@ -220,7 +337,7 @@ function renderTable(fresh){
   $('tbl').innerHTML=`<tr><th>x</th>${P.map((p,i)=>`<td class="${fresh&&i===last?'new':''}">${fmt(p.x)}</td>`).join('')}</tr><tr><th>y</th>${P.map((p,i)=>`<td class="${p.hid?'hid':''} ${fresh&&i===last?'new':''}">${p.hid?'?':fmt(p.y)}</td>`).join('')}</tr>`;
   const sc=$('tbl').parentElement;sc.scrollLeft=sc.scrollWidth;
 }
-
+let lastN=0;
 function draw(){
   const s=$('graph'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const vis=S.pts.filter(p=>!p.hid);
@@ -229,33 +346,35 @@ function draw(){
   const X=x=>cx+x*u,Y=y=>cy-y*u;
   const step=R<=12?1:R<=25?5:10;let lab=R<=8?1:R<=12?2:step;if(W<420&&lab<2)lab=2;
   let g='';
-  for(let i=-R;i<=R;i++){if(i%step)continue;g+=`<line x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}" stroke="var(--grid)" stroke-width="1"/><line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" stroke="var(--grid)" stroke-width="1"/>`}
+  for(let i=-R;i<=R;i++){if(i%step)continue;g+=`<line x1="${X(i)}" y1="${Y(-R)}" x2="${X(i)}" y2="${Y(R)}" stroke="var(--grid)"/><line x1="${X(-R)}" y1="${Y(i)}" x2="${X(R)}" y2="${Y(i)}" stroke="var(--grid)"/>`}
   g+=`<line x1="${X(-R)}" y1="${cy}" x2="${X(R)+8}" y2="${cy}" stroke="var(--ink)" stroke-width="2"/><line x1="${cx}" y1="${Y(-R)}" x2="${cx}" y2="${Y(R)-8}" stroke="var(--ink)" stroke-width="2"/>`;
   g+=`<text x="${X(R)+4}" y="${cy-10}" font-size="16" fill="var(--ink)" text-anchor="end">X</text><text x="${cx+10}" y="${Y(R)}" font-size="16" fill="var(--ink)">Y</text>`;
   for(let i=-R+1;i<R;i++){if(!i||i%lab)continue;g+=`<text x="${X(i)}" y="${cy+18}" font-size="13" fill="var(--soft)" text-anchor="middle">${fmt(i)}</text><text x="${cx-8}" y="${Y(i)+4}" font-size="13" fill="var(--soft)" text-anchor="end">${fmt(i)}</text>`}
   g+=`<text x="${cx-6}" y="${cy+18}" font-size="13" fill="var(--soft)" text-anchor="end">0</text>`;
   g+=`<defs><clipPath id="cp"><rect x="${X(-R)}" y="${Y(R)}" width="${2*R*u}" height="${2*R*u}"/></clipPath></defs>`;
   if(S.shown){const a=-R-1,b=R+1;g+=`<line clip-path="url(#cp)" x1="${X(a)}" y1="${Y(f(a))}" x2="${X(b)}" y2="${Y(f(b))}" stroke="var(--mag)" stroke-width="4" stroke-linecap="round"/>`}
-  const lbl=vis.length<=8;
-  vis.forEach((p,i)=>{const px=X(p.x),py=Y(p.y),new_=i===vis.length-1;
-    g+=`<circle cx="${px}" cy="${py}" r="${new_?9:7}" fill="var(--blue)" stroke="var(--panel)" stroke-width="3"/>`;
+  const lbl=vis.length<=8,grow=vis.length>lastN;
+  vis.forEach((p,i)=>{const px=X(p.x),py=Y(p.y),nw=i===vis.length-1;
+    g+=`<circle class="${nw&&grow?'newp':''}" cx="${px}" cy="${py}" r="${nw?9:7}" fill="var(--blue)" stroke="var(--panel)" stroke-width="3"/>`;
     if(lbl){const right=px<W-90;g+=`<text x="${px+(right?12:-12)}" y="${py-10}" font-size="15" fill="var(--ink)" text-anchor="${right?'start':'end'}">(${fmt(p.x)}, ${fmt(p.y)})</text>`}});
+  lastN=vis.length;
   s.innerHTML=g;
 }
-const ro=new ResizeObserver(draw);ro.observe($('fig'));
+const ro=new ResizeObserver(()=>{lastN=S.pts.filter(p=>!p.hid).length;draw()});ro.observe($('fig'));
 
 function renderAll(fresh){
-  $('showY').hidden=!S.pending;
+  $('showY').hidden=!pending;
   $('ruleT').textContent=S.shown?lin(S.m,S.k):'? ? ?';
   $('revealBtn').textContent=S.shown?'ซ่อนกติกา':'เฉลยกติกาลับ';
-  const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));$('reveal').innerHTML=S.shown?`กติกาคือ <span class="nw">${esc(lin(S.m,S.k))}</span> หรือเขียนได้ว่า <span class="nw">${esc(S.form)}</span>`:(S.pts.length>=3?'จุดเหล่านี้เรียงตัวกันเป็นรูปอะไร?':'');
+  $('reveal').innerHTML=S.shown?`กติกาคือ <span class="nw">${esc(lin(S.m,S.k))}</span> หรือเขียนได้ว่า <span class="nw">${esc(S.form)}</span>`:(S.pts.length>=3?'จุดเหล่านี้เรียงตัวกันเป็นรูปอะไร?':'');
   renderTable(fresh);draw();
 }
 
 function start(d){
-  if(d&&Array.isArray(d.pts))S=Object.assign(S,d,{pending:null});
-  S.pts.forEach(p=>{if(p.hid)S.pending=p});
+  if(d&&Array.isArray(d.pts))Object.assign(S,d);
+  S.pts.forEach(p=>{p.hid=false});
   $('predict').checked=S.predict;
+  $('snd').textContent='เสียง: '+(S.sound?'เปิด':'ปิด');
   renderTeams();renderChips();renderRules();renderAll();
 }
 window.claude?.hot?.snapshot?.(()=>S);
