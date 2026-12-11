@@ -88,6 +88,14 @@ summary{cursor:pointer;font:500 18px Kanit,sans-serif;min-height:44px;display:fl
 .set label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--soft)}
 select{font-size:17px;min-height:44px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .note{font-size:14px;color:var(--soft);margin:6px 0 0}
+.cust{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font:500 20px Kanit,sans-serif}
+.cust input,.dare input{font:500 20px Kanit,sans-serif;padding:4px 8px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.cust input{width:4em;text-align:center}
+.dare{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--soft);margin-top:14px}
+.dare input{width:100%;font-size:17px}
+.saved{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border-radius:10px;padding:2px 4px 2px 10px;font:500 17px Kanit,sans-serif}
+.saved button{min-height:36px;padding:2px 10px;font-size:15px}
+.err{color:#ff9a8f}
 .confetti{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;z-index:9;animation:fall 1.9s cubic-bezier(.3,.6,.6,1) forwards}
 @keyframes bump{50%{transform:scale(1.4)}}
 @keyframes shake{20%,60%{transform:translateX(-8px) rotate(-4deg)}40%,80%{transform:translateX(8px) rotate(4deg)}}
@@ -106,7 +114,7 @@ select{font-size:17px;min-height:44px;padding:6px 10px;border-radius:10px;border
 <header class="band top">
   <div>
     <h1>เรือรบล่องหน</h1>
-    <p class="sub">เรือข้าศึกจอดเรียงอยู่บนเส้นตรงลับ ยิงให้โดน แล้วทายสมการให้ถูกเพื่อจมเรือ</p>
+    <p class="sub">เรือของครูเก่งจอดเรียงอยู่บนเส้นตรงลับ ยิงให้โดน แล้วทายสมการให้ถูกเพื่อจมเรือ</p>
   </div>
   <div class="teams" id="teams"></div>
 </header>
@@ -128,7 +136,7 @@ select{font-size:17px;min-height:44px;padding:6px 10px;border-radius:10px;border
         <path d="M18 40 Q60 28 102 40" fill="none" stroke="#ffd23f" stroke-width="4"/>
         <circle cx="60" cy="22" r="6" fill="#f4f1e6"/>
       </svg>
-      <div class="bubble" id="say" aria-live="polite">เรือของข้าล่องหน พวกเจ้าหาไม่เจอหรอก!</div>
+      <div class="bubble" id="say" aria-live="polite">ถ้าทีมไหนยิงเรือครูเก่งจมได้ เอารางวัลไปเลย</div>
     </div>
 
     <div class="card">
@@ -163,11 +171,23 @@ select{font-size:17px;min-height:44px;padding:6px 10px;border-radius:10px;border
         <label>กระสุนต่อทีม<select id="optAmmo"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
         <label>จำนวนทีม<select id="optTeams"><option>2</option><option selected>3</option><option>4</option></select></label>
       </div>
+      <div class="cust">
+        <h2 style="width:100%">สมการเรือของครู (จำนวนเต็มเท่านั้น)</h2>
+        <input id="ca" type="number" step="1" inputmode="numeric" value="2" aria-label="ตัวเลขหน้า x"><span>x +</span>
+        <input id="cb" type="number" step="1" inputmode="numeric" value="1" aria-label="ตัวเลขหน้า y"><span>y =</span>
+        <input id="cc" type="number" step="1" inputmode="numeric" value="8" aria-label="ค่าคงที่">
+        <button class="ghost" id="cSave">บันทึกสมการนี้</button>
+      </div>
+      <p class="note" id="cMsg">เขียนในรูป ax + by = c ถ้าเป็นลบให้ใส่เลขลบ เช่น 2x − y = 4 ใส่ 2, −1, 4</p>
+      <div class="hits" id="savedList"></div>
+      <label class="dare">คำท้าตอนเริ่มรอบ<input id="optDare" maxlength="120"></label>
       <div class="row" style="margin-top:12px">
         <button id="applyBtn">เริ่มรอบใหม่ตามนี้</button>
         <button class="ghost" id="endBtn">เฉลยเส้นทางเรือ</button>
+        <button class="ghost" id="zeroBtn">รีเซ็ตคะแนน</button>
         <button class="ghost" id="sndBtn">เสียง: เปิด</button>
       </div>
+      <p class="note" id="saveNote">กำลังโหลดตั้งค่าที่บันทึกไว้…</p>
       <p class="note">คะแนน: ยิงโดน +1, ทายสมการถูก +5, ทายผิด −1 ถ้ากระดานกับสมการไม่เข้ากัน เช่น ข้อ 4 บนจตุภาคที่ 1 เกมจะเปลี่ยนเป็น 4 จตุภาคให้เอง</p>
     </details>
   </section>
@@ -188,17 +208,18 @@ const RANGE={q1:[0,10],q4:[-6,6]};
 const PRESET={w1:[1,-1,2],w2:[1,1,10],w3:[2,1,5],w4:[5,1,-10]};
 const ZC={vnear:'#ff8a3d',near:'#ffd23f',far:'#8ecae6'};
 const ZT={vnear:'ใกล้มาก!',near:'ใกล้',far:'ไกล'};
+const DARE='ถ้าทีมไหนยิงเรือครูเก่งจมได้ เอารางวัลไปเลย';
 const SAY={
-  start:['เรือของข้าล่องหน พวกเจ้าหาไม่เจอหรอก!','มาเลย เจ้าพวกนักเรียน ข้าไม่กลัว!','ทะเลกว้างขนาดนี้ จะยิงโดนได้ยังไง ฮ่า ๆ'],
+  start:[DARE],
   far:['ฮ่า ๆ ยิงโดนแต่น้ำ!','ไกลลิบเลย ลองใหม่สิ','ปลายังหัวเราะเลย!','ยิงไปทางไหนน่ะ ฮ่า ๆ'],
   near:['หึ ใกล้แล้ว แต่ยังไม่โดน','อุ๊ย... เกือบไป','อย่าเพิ่งดีใจ ยังไม่โดนหรอก'],
-  vnear:['เฮ้ย! เฉียดไปนิดเดียว!','หัวใจข้าจะวาย! ใกล้มาก!','ลูกเรือ! หลบเร็ว!'],
-  hit:['โอ๊ย! ใครบอกพิกัดเรือข้า!','เรือข้ารั่ว! ตักน้ำเร็ว!','แค่ถลอก! ยังไม่จมหรอก','ไม่จริง! โดนได้ยังไง!'],
-  wrong:['ผิด! นั่นไม่ใช่เส้นทางเรือข้า','ฮ่า ๆ เดาผิด เสียคะแนนไปเลย','ข้าไม่ได้แล่นเรือแบบนั้นหรอก!'],
-  sink:['ไม่นะ! เรือข้าจม... พวกเจ้าอ่านเส้นทางข้าออกได้ยังไง','ข้ายอมแพ้! สมการของพวกเจ้าแม่นเกินไป'],
-  lost:['กระสุนหมดแล้ว! ข้าชนะ ฮ่า ๆ ๆ','หมดกระสุนแล้วสินะ เรือข้ายังลอยลำอยู่!'],
-  box:['เฮ้ย ได้ของดีไปอีกแล้ว!','กล่องนั่นของข้านะ!'],
-  allhit:['พวกเจ้าเห็นเส้นทางข้าแล้วใช่ไหม... อย่าทายถูกนะ!']
+  vnear:['เฮ้ย! เฉียดไปนิดเดียว!','หัวใจครูจะวาย! ใกล้มาก!','ลูกเรือ! หลบเร็ว!'],
+  hit:['โอ๊ย! ใครบอกพิกัดเรือครู!','เรือครูรั่ว! ตักน้ำเร็ว!','แค่ถลอก! ยังไม่จมหรอก','ไม่จริง! โดนได้ยังไง!'],
+  wrong:['ผิด! นั่นไม่ใช่เส้นทางเรือครู','ฮ่า ๆ เดาผิด เสียคะแนนไปเลย','เรือครูไม่ได้แล่นแบบนั้นหรอก!'],
+  sink:['ไม่นะ! เรือครูเก่งจมแล้ว... เอารางวัลไปเลย!','ครูยอมแพ้! สมการแม่นมาก เอารางวัลไปเลย!'],
+  lost:['กระสุนหมดแล้ว! เรือครูเก่งยังลอยลำอยู่ ฮ่า ๆ ๆ','หมดกระสุนแล้วสินะ รางวัลยังเป็นของครู!'],
+  box:['เฮ้ย ได้ของดีไปอีกแล้ว!','กล่องนั่นของครูนะ!'],
+  allhit:['เห็นเส้นทางเรือครูแล้วใช่ไหม... อย่าทายถูกนะ!']
 };
 const ITEMS=[
   {id:'again',t:'ยิงอีกนัด',d:'ได้ยิงต่อทันที',w:3},
@@ -211,7 +232,7 @@ const ITEMS=[
 ];
 
 let S={board:'q1',src:'rnd',ammoMax:5,sound:true,teams:[],turn:0,starter:0,line:[1,1,6],cards:[],shots:[],radar:[],over:null,say:'',status:''};
-let busy=false,G=null;
+let busy=false,G=null,sample=false;
 
 /* ---------- maths ---------- */
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
@@ -261,7 +282,7 @@ const SFX={
 };
 
 /* ---------- ui helpers ---------- */
-function say(kind){const t=pick(SAY[kind]);S.say=t;$('say').textContent=t;const m={far:'M46 84 Q60 96 74 84',near:'M48 86 Q60 90 72 86',vnear:'M50 88 L70 88',hit:'M54 88 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0',wrong:'M46 84 Q60 96 74 84',sink:'M46 92 Q60 78 74 92',lost:'M44 82 Q60 100 76 82',box:'M50 88 L70 88',start:'M48 84 Q60 94 72 84',allhit:'M50 88 L70 88'};$('mouth').setAttribute('d',m[kind]||m.start);
+function say(kind){const t=kind==='start'?(cfg.dare||DARE):pick(SAY[kind]);S.say=t;$('say').textContent=t;const m={far:'M46 84 Q60 96 74 84',near:'M48 86 Q60 90 72 86',vnear:'M50 88 L70 88',hit:'M54 88 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0',wrong:'M46 84 Q60 96 74 84',sink:'M46 92 Q60 78 74 92',lost:'M44 82 Q60 100 76 82',box:'M50 88 L70 88',start:'M48 84 Q60 94 72 84',allhit:'M50 88 L70 88'};$('mouth').setAttribute('d',m[kind]||m.start);
   if(kind==='hit'||kind==='sink'){const c=$('cap');c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt')}}
 function confetti(n=70){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#ff4b3e','#4fc3ff','#7ee081','#ffd23f','#ff4b8a','#fff'];for(let i=0;i<n;i++){const d=document.createElement('i');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%6];d.style.setProperty('--dx',(Math.random()*200-100)+'px');d.style.setProperty('--r',(Math.random()*900-450)+'deg');d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}}
 function bump(i){const b=$('ts'+i);if(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}}
@@ -269,7 +290,7 @@ const team=()=>S.teams[S.turn];
 
 function renderTeams(){
   $('teams').innerHTML=S.teams.map((t,i)=>`<div class="team ${i===S.turn&&!S.over?'now':''}"><input id="tn${i}" aria-label="ชื่อทีม" style="color:${COL[i]}"><b id="ts${i}">${t.s}</b><span class="pips" aria-label="กระสุน ${t.ammo} นัด">${Array.from({length:Math.max(S.ammoMax,t.ammo)},(_,k)=>`<span class="pip ${k<t.ammo?'':'off'}"></span>`).join('')}${t.bomb?'<span class="tag">3×3</span>':''}</span></div>`).join('');
-  S.teams.forEach((t,i)=>{const el=$('tn'+i);el.value=t.n;el.oninput=e=>{t.n=e.target.value;renderSide()}});
+  S.teams.forEach((t,i)=>{const el=$('tn'+i);el.value=t.n;el.oninput=e=>{t.n=e.target.value;cfg.names[i]=t.n;renderSide();saveSoon()}});
 }
 function renderSide(){
   const t=team();
@@ -343,7 +364,7 @@ function animShot(x,y,hit){
   });
 }
 async function fire(x,y){
-  if(busy||S.over)return;
+  if(busy||S.over)return;touched=true;
   const [lo,hi]=range(),t=team(),ti=S.turn;
   if(x<lo||x>hi||y<lo||y>hi){S.status=`พิกัดต้องอยู่ระหว่าง ${fmt(lo)} ถึง ${fmt(hi)}`;renderSide();return}
   if(t.ammo<=0){advance();renderAll();return}
@@ -421,27 +442,83 @@ function showDlg(html){$('dlg').innerHTML=html;$('ov').hidden=false}
 function closeDlg(){$('ov').hidden=true}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden&&!$('boxes'))closeDlg()});
 
+/* ---------- saved settings (db, with this-browser fallback) ---------- */
+let cfg={saved:[],src:'rnd',board:'q1',ammoMax:5,teams:3,names:[],dare:DARE},DB=null,dbRead=false,touched=false,restored=false,saveT=null;
+const LS='bs-lines-settings';
+function note(t){$('saveNote').textContent=t}
+function cfgFromUI(){cfg.board=$('optBoard').value;cfg.src=$('optSrc').value;cfg.ammoMax=+$('optAmmo').value;cfg.teams=+$('optTeams').value;cfg.dare=$('optDare').value.trim()||DARE;cfg.names=S.teams.map(t=>t.n)}
+function saveCfg(){
+  cfgFromUI();const data=JSON.parse(JSON.stringify(cfg));
+  try{localStorage.setItem(LS,JSON.stringify(data))}catch(e){}
+  if(DB&&dbRead){DB.doc('config/settings').set(data).then(()=>note('บันทึกแล้ว เปิดคาบหน้าจะได้ตั้งค่าและสมการชุดนี้')).catch(()=>note('บันทึกในเบราว์เซอร์นี้เท่านั้น (บันทึกออนไลน์ไม่สำเร็จ)'))}
+  else note('บันทึกในเบราว์เซอร์นี้เท่านั้น');
+}
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(saveCfg,800)}
+function renderSrc(){
+  const v=$('optSrc').value||cfg.src;
+  $('optSrc').innerHTML='<option value="rnd">สุ่ม</option><option value="w1">ใบงานข้อ 1: x − y = 2</option><option value="w2">ใบงานข้อ 2: x + y = 10</option><option value="w3">ใบงานข้อ 3: 2x + y = 5</option><option value="w4">ใบงานข้อ 4: 5x + y = −10</option>'+cfg.saved.map(l=>`<option value="k:${l.join(',')}">ของครู: ${esc(eq(l))}</option>`).join('');
+  $('optSrc').value=[...$('optSrc').options].some(o=>o.value===v)?v:'rnd';
+  $('savedList').innerHTML=cfg.saved.length?cfg.saved.map((l,i)=>`<span class="saved">${esc(eq(l))}<button data-use="${i}">ใช้</button><button class="ghost" data-del="${i}" aria-label="ลบ ${esc(eq(l))}">ลบ</button></span>`).join(''):'<span class="note" style="margin:0">ยังไม่มีสมการที่บันทึกไว้</span>';
+}
+function applyCfg(d){
+  cfg=Object.assign(cfg,JSON.parse(JSON.stringify(d)));
+  cfg.saved=(cfg.saved||[]).filter(l=>Array.isArray(l)&&l.length===3&&l.every(Number.isInteger));
+  cfg.names=Array.isArray(cfg.names)?cfg.names.map(String):[];
+  $('optBoard').value=cfg.board in RANGE?cfg.board:'q1';$('optAmmo').value=String(cfg.ammoMax);$('optTeams').value=String(cfg.teams);$('optDare').value=cfg.dare||DARE;
+  $('optSrc').value='';renderSrc();$('optSrc').value=[...$('optSrc').options].some(o=>o.value===cfg.src)?cfg.src:'rnd';
+}
+const asInt=el=>{const v=el.value.trim();if(v==='')return null;const n=Number(v);return Number.isInteger(n)?n:null};
+$('cSave').onclick=()=>{
+  const a=asInt($('ca')),b=asInt($('cb')),c=asInt($('cc')),m=$('cMsg');m.classList.add('err');
+  if(a===null||b===null||c===null){m.textContent='ใส่ได้เฉพาะจำนวนเต็มทั้ง 3 ช่อง (ห้ามทศนิยมหรือช่องว่าง)';return}
+  if(!a&&!b){m.textContent='ตัวเลขหน้า x และหน้า y เป็น 0 พร้อมกันไม่ได้';return}
+  if(Math.abs(a)>20||Math.abs(b)>20||Math.abs(c)>100){m.textContent='ตัวเลขใหญ่เกินไป ใช้ a, b ไม่เกิน 20 และ c ไม่เกิน 100';return}
+  const l=norm(a,b,c),cnt=b2=>{const keep=S.board;S.board=b2;const n=shipPts(l).length;S.board=keep;return n},n1=cnt('q1'),n4=cnt('q4');
+  if(n1<3&&n4<3){m.textContent=`${eq(l)} มีจุดพิกัดจำนวนเต็มบนกระดานน้อยกว่า 3 จุด นักเรียนจะยิงโดนยาก ลองเปลี่ยนตัวเลข`;return}
+  if(!cfg.saved.some(s=>key(s)===key(l)))cfg.saved.push(l);
+  renderSrc();$('optSrc').value='k:'+l.join(',');
+  if(n1<3){$('optBoard').value='q4'}
+  m.classList.remove('err');m.textContent=`บันทึก ${eq(l)} แล้ว มีจุดบนกระดาน ${n1>=3?`จตุภาคที่ 1: ${n1} จุด, `:''}4 จตุภาค: ${n4} จุด กด "เริ่มรอบใหม่ตามนี้" เพื่อเล่น`;
+  saveCfg();
+};
+$('savedList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.use!==undefined){$('optSrc').value='k:'+cfg.saved[+b.dataset.use].join(',');saveCfg();newRound()}
+  if(b.dataset.del!==undefined){cfg.saved.splice(+b.dataset.del,1);renderSrc();saveCfg()}};
+['optBoard','optSrc','optAmmo','optTeams'].forEach(id=>$(id).addEventListener('change',saveCfg));
+$('optDare').addEventListener('input',saveSoon);
+async function loadCfg(){
+  let data=null;
+  try{DB=await window.claude?.use?.('db')}catch(e){DB=null}
+  if(DB){try{const snap=await Promise.race([DB.doc('config/settings').get(),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),10000))]);dbRead=true;if(snap.exists)data=snap.data()}catch(e){}}
+  if(!data){try{data=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}}
+  if(data){applyCfg(data);if(!touched&&!restored){syncTeams(cfg.teams);S.starter=-1;newRound()}note(dbRead?'โหลดตั้งค่าที่บันทึกไว้แล้ว':'โหลดตั้งค่าจากเบราว์เซอร์นี้แล้ว')}
+  else note(dbRead||!DB?'ยังไม่มีตั้งค่าที่บันทึกไว้ ตั้งค่าครั้งเดียวแล้วคาบหน้าจะจำให้':'ยังไม่มีตั้งค่าที่บันทึกไว้');
+}
+
 /* ---------- rounds & settings ---------- */
 function syncTeams(n){while(S.teams.length<n)S.teams.push({n:NAMES[S.teams.length],s:0,ammo:0,bomb:false});S.teams.length=n}
 function newRound(){
   S.board=$('optBoard').value;S.src=$('optSrc').value;S.ammoMax=+$('optAmmo').value;syncTeams(+$('optTeams').value);
   if(S.src==='rnd')S.line=genLine();
-  else{S.line=norm(...PRESET[S.src]);if(shipPts().length<3&&S.board==='q1'){S.board='q4';$('optBoard').value='q4'}}
+  else{const L=S.src.startsWith('k:')?S.src.slice(2).split(',').map(Number):PRESET[S.src];S.line=norm(...(L||PRESET.w1));if(shipPts().length<3&&S.board==='q1'){S.board='q4';$('optBoard').value='q4'}}
+  S.teams.forEach((t,i)=>{if(cfg.names[i])t.n=cfg.names[i]});
   S.cards=genCards();S.shots=[];S.radar=[];S.over=null;
-  S.teams.forEach(t=>{t.ammo=S.ammoMax;t.bomb=false});
+  S.teams.forEach(t=>{t.ammo=S.ammoMax;t.bomb=false;if(sample)t.s=0});sample=false;
   S.starter=(S.starter+1)%S.teams.length;S.turn=S.starter;
   S.status='เรียกพิกัดแล้วยิงได้เลย';say('start');closeDlg();renderAll();
 }
-$('applyBtn').onclick=newRound;
+$('applyBtn').onclick=()=>{saveCfg();newRound()};
 $('newBtn').onclick=newRound;
+$('zeroBtn').onclick=()=>{S.teams.forEach(t=>{t.s=0});renderAll()};
 $('endBtn').onclick=()=>{if(!S.over)endRound('reveal')};
 $('sndBtn').onclick=()=>{S.sound=!S.sound;$('sndBtn').textContent='เสียง: '+(S.sound?'เปิด':'ปิด')};
 
 function start(d){
-  if(d&&Array.isArray(d.teams)&&d.teams.length){S=Object.assign(S,d);$('optBoard').value=S.board;$('optSrc').value=S.src;$('optAmmo').value=S.ammoMax;$('optTeams').value=S.teams.length;$('say').textContent=S.say||SAY.start[0];$('sndBtn').textContent='เสียง: '+(S.sound?'เปิด':'ปิด');renderAll()}
+  $('optDare').value=DARE;renderSrc();loadCfg();
+  if(d&&Array.isArray(d.teams)&&d.teams.length){restored=true;S=Object.assign(S,d);$('optBoard').value=S.board;$('optSrc').value=S.src;$('optAmmo').value=S.ammoMax;$('optTeams').value=S.teams.length;$('say').textContent=S.say||SAY.start[0];$('sndBtn').textContent='เสียง: '+(S.sound?'เปิด':'ปิด');renderAll()}
   else{syncTeams(+$('optTeams').value);S.starter=-1;newRound();
     /* opening example: a few shots already fired so the board shows play */
-    S.line=[1,1,7];S.cards=genCards();
+    sample=true;S.line=[1,1,7];S.cards=genCards();
     S.shots=[{x:3,y:4,hit:true,z:'vnear',t:0},{x:8,y:2,hit:false,z:zone(dist(8,2)),t:1},{x:6,y:1,hit:true,z:'vnear',t:2}];
     S.shots.forEach(s=>{const t=S.teams[s.t%S.teams.length];t.ammo--;if(s.hit)t.s++});S.turn=0;S.starter=0;
     S.status='ตัวอย่าง: ยิงไปแล้ว 3 นัด ตาของทีมแดง (กด "เริ่มรอบใหม่ตามนี้" เพื่อเริ่มเกมจริง)';renderAll()}
